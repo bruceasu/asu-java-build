@@ -69,8 +69,8 @@ try {
     # Build the tool first
     Write-TestHeader "Building asu-java-build"
     try {
-        Write-TestInfo "Running: go build -o asu-java-build.exe ."
-        go build -o asu-java-build.exe .
+        Write-TestInfo "Running: go build -o asu-java-build.exe ./cmd/asu-java-build"
+        go build -o asu-java-build.exe ./cmd/asu-java-build
         if ($LASTEXITCODE -ne 0) {
             throw "Build failed with exit code $LASTEXITCODE"
         }
@@ -306,7 +306,7 @@ try {
         
         # The tool should recognize the JAR and not fail
         if ($LASTEXITCODE -ne 0) {
-            Write-TestInfo "Expected behavior: tool accepts existing JAR"
+            throw "Existing JAR was rejected with exit code $LASTEXITCODE"
         }
         
         Pop-Location

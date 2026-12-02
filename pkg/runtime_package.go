@@ -43,6 +43,14 @@ func BuildRuntimeAppImage(
 		mainClass = detectMainClassFromManifest(jarAbs)
 	}
 
+	// jlink requires a new directory. Never recursively delete a user-supplied
+	// path: it could contain the input JAR or unrelated project files.
+	if _, err := os.Stat(runtimeImageDir); err == nil {
+		return fmt.Errorf("runtime image directory already exists: %s; choose a new -runtime-image-dir", runtimeImageDir)
+	} else if !os.IsNotExist(err) {
+		return fmt.Errorf("inspect runtime image directory: %w", err)
+	}
+
 	if err := mustHave("jdeps", "jlink", "jpackage"); err != nil {
 		return err
 	}
@@ -54,9 +62,11 @@ func BuildRuntimeAppImage(
 	modules = mergeModuleList(modules, addModules)
 	Info("[RUNTIME] Modules for jlink: %s", modules)
 
-	if err := os.RemoveAll(runtimeImageDir); err != nil {
-		return fmt.Errorf("clean runtime dir: %w", err)
+	inputDir, cleanupInput, err := stageRuntimeInput(jarAbs)
+	if err != nil {
+		return err
 	}
+	defer cleanupInput()
 	if err := os.MkdirAll(filepath.Dir(runtimeImageDir), 0o755); err != nil {
 		return fmt.Errorf("create runtime parent dir: %w", err)
 	}
@@ -80,7 +90,7 @@ func BuildRuntimeAppImage(
 	jpackageArgs := []string{
 		"--type", "app-image",
 		"--name", appName,
-		"--input", jarDir,
+		"--input", inputDir,
 		"--main-jar", jarName,
 		"--runtime-image", runtimeImageDir,
 		"--dest", distDir,
@@ -102,6 +112,47 @@ func BuildRuntimeAppImage(
 
 	Ok("[RUNTIME] App image created: %s", filepath.Join(distDir, appName))
 	return nil
+}
+
+// Stage only application inputs: the default runtime and dist directories are
+// inside jarDir and must not be recursively copied by jpackage into itself.
+func stageRuntimeInput(jarPath string) (string, func(), error) {
+	inputDir, err := os.MkdirTemp("", "asu-jpackage-input-")
+	if err != nil {
+		return "", nil, err
+	}
+	cleanup := func() { _ = os.RemoveAll(inputDir) }
+	copyInput := func() error {
+		source, err := os.Open(jarPath)
+		if err != nil {
+			return err
+		}
+		defer source.Close()
+		dest, err := os.Create(filepath.Join(inputDir, filepath.Base(jarPath)))
+		if err != nil {
+			return err
+		}
+		_, copyErr := io.Copy(dest, source)
+		closeErr := dest.Close()
+		if copyErr != nil {
+			return copyErr
+		}
+		if closeErr != nil {
+			return closeErr
+		}
+		libDir := filepath.Join(filepath.Dir(jarPath), "lib")
+		if _, err := os.Stat(libDir); os.IsNotExist(err) {
+			return nil
+		} else if err != nil {
+			return err
+		}
+		return os.CopyFS(filepath.Join(inputDir, "lib"), os.DirFS(libDir))
+	}
+	if err := copyInput(); err != nil {
+		cleanup()
+		return "", nil, fmt.Errorf("stage runtime input: %w", err)
+	}
+	return inputDir, cleanup, nil
 }
 
 func mustHave(cmds ...string) error {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"archive/zip"
 	"errors"
 	"flag"
 	"fmt"
@@ -13,7 +14,7 @@ import (
 
 var (
 	srcDir   = flag.String("src", "src", "Java source directory (recursive)")
-	outDir   = flag.String("out", "bin", "Output directory for .class/JAR/runtime app-image")
+	outDir   = flag.String("out", "bin", "Output directory for JAR/runtime app-image (standalone classes are beside src)")
 	mainFQCN = flag.String("main", "", "Main class FQCN (e.g. com.example.Main). If omitted and only one source exists, it will be inferred.")
 	jarName  = flag.String("jarname", "app.jar", "Runnable JAR name when main class is known")
 
@@ -25,7 +26,7 @@ var (
 	runtimeEnable     = flag.Bool("runtime", false, "Package app-image runtime using jlink+jpackage (requires JDK 25)")
 	runtimeAppName    = flag.String("runtime-app-name", "", "Application name for jpackage (default: JAR file name without .jar)")
 	runtimeMainClass  = flag.String("runtime-main-class", "", "Main class for jpackage (default: use built/inferred main class, then JAR manifest)")
-	runtimeImageDir   = flag.String("runtime-image-dir", "", "Output directory for jlink runtime image (default: <out>/runtime)")
+	runtimeImageDir   = flag.String("runtime-image-dir", "", "New output directory for jlink runtime image; must not exist (default: <out>/runtime)")
 	runtimeDistDir    = flag.String("runtime-dist-dir", "", "Output directory for jpackage app-image (default: <out>/dist)")
 	runtimeJavaOpts   = flag.String("runtime-java-opts", "-Xms256m;-Xmx1g", "Semicolon-separated java options for jpackage")
 	runtimeAddModules = flag.String("runtime-add-modules", "jdk.unsupported,java.naming", "Extra modules appended to jlink add-modules")
@@ -90,6 +91,13 @@ func main() {
 
 	if strings.TrimSpace(*inputJar) != "" {
 		jarPath = mustAbs(*inputJar)
+		archive, err := zip.OpenReader(jarPath)
+		if err != nil {
+			fail(fmt.Errorf("open input JAR: %w", err))
+		}
+		if err := archive.Close(); err != nil {
+			fail(fmt.Errorf("close input JAR: %w", err))
+		}
 		resolvedMainClass = strings.TrimSpace(*mainFQCN)
 		info("[JAR] Using existing JAR: %s", jarPath)
 	} else if isMavenProject {

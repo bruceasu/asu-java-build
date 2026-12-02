@@ -1,5 +1,7 @@
 # asu-java-build
 
+Current build commands, packaging behavior, and verification instructions: [README.md](README.md).
+
 [English](#english) | [中文](#中文)
 
 ---
@@ -52,25 +54,25 @@
 
 ```bash
 # Windows
-go build  -ldflags="-s -w"  -o asu-java-build.exe .
+go build  -ldflags="-s -w"  -o asu-java-build.exe ./cmd/asu-java-build
 
 # Linux/Mac
-go build  -ldflags="-s -w"  -o asu-java-build .
+go build  -ldflags="-s -w"  -o asu-java-build ./cmd/asu-java-build
 
 # 交叉编译（在 Windows 上构建 Linux 版本）
 set GOOS=linux
 set GOARCH=amd64
-go build  -ldflags="-s -w"  -o asu-java-build-linux .
+go build  -ldflags="-s -w"  -o asu-java-build-linux ./cmd/asu-java-build
 ```
 
 #### 2. 基本用法
 
 ```bash
 # 场景 A：快速生成项目
-asu-java-build -vsc              # 生成 VS Code Java 项目
-asu-java-build -idea             # 生成 IntelliJ IDEA 项目
-asu-java-build -maven            # 生成 Maven 项目
-asu-java-build -spring           # 生成 Spring Boot 项目
+asu-java-build -vsc .              # 生成 VS Code Java 项目
+asu-java-build -idea .             # 生成 IntelliJ IDEA 项目
+asu-java-build -maven .            # 生成 Maven 项目
+asu-java-build -spring .           # 生成 Spring Boot 项目
 
 # 场景 B：单文件项目（自动推断主类）
 asu-java-build
@@ -229,7 +231,7 @@ mkdir my-project
 cd my-project
 
 # 生成 VS Code Java 项目
-asu-java-build -vsc
+asu-java-build -vsc .
 
 # 项目结构：
 # .vscode/
@@ -248,7 +250,7 @@ code .
 ```bash
 mkdir my-eclipse-project
 cd my-eclipse-project
-asu-java-build -eclipse
+asu-java-build -eclipse .
 
 # 项目结构：
 # .project                 # Eclipse 项目配置
@@ -266,7 +268,7 @@ asu-java-build -eclipse
 ```bash
 mkdir my-idea-project
 cd my-idea-project
-asu-java-build -idea
+asu-java-build -idea .
 
 # 项目结构：
 # .idea/                   # IDEA 配置目录
@@ -285,7 +287,7 @@ asu-java-build -idea
 
 ```bash
 # 生成 Maven 项目（交互式）
-asu-java-build -maven
+asu-java-build -maven .
 
 # 会提示输入：
 # - groupId (默认: me.asu)
@@ -316,7 +318,7 @@ mvn exec:java
 
 ```bash
 # 生成 Spring Boot 项目（交互式）
-asu-java-build -spring
+asu-java-build -spring .
 
 # 会提示输入：
 # - groupId (默认: com.example)
@@ -724,25 +726,25 @@ export PATH=$JAVA_HOME/bin:$PATH
 
 ```bash
 # Windows
-go build -o asu-java-build.exe .
+go build -o asu-java-build.exe ./cmd/asu-java-build
 
 # Linux/Mac
-go build -o asu-java-build .
+go build -o asu-java-build ./cmd/asu-java-build
 
 # Cross-compile (build Linux version on Windows)
 set GOOS=linux
 set GOARCH=amd64
-go build -o asu-java-build-linux .
+go build -o asu-java-build-linux ./cmd/asu-java-build
 ```
 
 #### 2. Basic Usage
 
 ```bash
 # Scenario A: Quickly generate projects
-asu-java-build -vsc              # Generate VS Code Java project
-asu-java-build -idea             # Generate IntelliJ IDEA project
-asu-java-build -maven            # Generate Maven project
-asu-java-build -spring           # Generate Spring Boot project
+asu-java-build -vsc .              # Generate VS Code Java project
+asu-java-build -idea .             # Generate IntelliJ IDEA project
+asu-java-build -maven .            # Generate Maven project
+asu-java-build -spring .           # Generate Spring Boot project
 
 # Scenario B: Single-file project (auto-infer main class)
 asu-java-build
@@ -911,7 +913,7 @@ mkdir my-project
 cd my-project
 
 # Generate VS Code Java project
-asu-java-build -vsc
+asu-java-build -vsc .
 
 # Project structure:
 # .vscode/
@@ -930,7 +932,7 @@ code .
 ```bash
 mkdir my-eclipse-project
 cd my-eclipse-project
-asu-java-build -eclipse
+asu-java-build -eclipse .
 
 # Project structure:
 # .project                 # Eclipse project configuration
@@ -948,7 +950,7 @@ asu-java-build -eclipse
 ```bash
 mkdir my-idea-project
 cd my-idea-project
-asu-java-build -idea
+asu-java-build -idea .
 
 # Project structure:
 # .idea/                   # IDEA configuration directory
@@ -967,7 +969,7 @@ asu-java-build -idea
 
 ```bash
 # Generate Maven project (interactive)
-asu-java-build -maven
+asu-java-build -maven .
 
 # Prompts for:
 # - groupId (default: me.asu)
@@ -998,7 +1000,7 @@ mvn exec:java
 
 ```bash
 # Generate Spring Boot project (interactive)
-asu-java-build -spring
+asu-java-build -spring .
 
 # Prompts for:
 # - groupId (default: com.example)

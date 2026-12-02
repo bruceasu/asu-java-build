@@ -112,7 +112,7 @@ func GenerateVSC(folder string) error {
     }
 }
 `
-	if err := os.WriteFile(mainJavaPath, []byte(mainJavaContent), 0644); err != nil {
+	if err := createSampleSource(mainJavaPath, mainJavaContent); err != nil {
 		return fmt.Errorf("failed to write Main.java: %w", err)
 	}
 
@@ -122,4 +122,20 @@ func GenerateVSC(folder string) error {
 		pkg.Info("[GIT] %v", err)
 	}
 	return nil
+}
+
+func createSampleSource(path, content string) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if os.IsExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	_, writeErr := f.WriteString(content)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	return closeErr
 }
